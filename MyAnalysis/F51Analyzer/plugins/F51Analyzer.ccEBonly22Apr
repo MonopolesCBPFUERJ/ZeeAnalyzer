@@ -1,0 +1,133 @@
+
+
+
+#include "FWCore/Framework/interface/EDAnalyzer.h"
+#include "FWCore/Framework/interface/Event.h"
+#include "FWCore/Framework/interface/EventSetup.h"
+#include "FWCore/ServiceRegistry/interface/Service.h"
+#include "CommonTools/UtilAlgos/interface/TFileService.h"
+#include "FWCore/Framework/interface/MakerMacros.h"
+
+#include "DataFormats/EgammaCandidates/interface/GsfElectron.h"
+#include "DataFormats/EcalRecHit/interface/EcalRecHitCollections.h"
+#include "RecoEcal/EgammaCoreTools/interface/EcalClusterTools.h"
+
+#include "Geometry/CaloTopology/interface/CaloTopology.h"
+#include "Geometry/Records/interface/CaloTopologyRecord.h"
+
+#include "TTree.h"
+#include "TH1F.h"
+
+class F51Analyzer : public edm::EDAnalyzer {
+public:
+  explicit F51Analyzer(const edm::ParameterSet&);
+  ~F51Analyzer() override {}
+
+  void analyze(const edm::Event&, const edm::EventSetup&) override;
+  void beginJob() override;
+
+private:
+  edm::EDGetTokenT<reco::GsfElectronCollection> electronToken_;
+  edm::EDGetTokenT<EcalRecHitCollection> ebRecHitToken_;
+
+  TTree* tree_;
+  float e5x5_, e51_, f51_, pt_, eta_, z_mass_;
+  int region_;
+
+  TH1F *h_e5x5_, *h_e51_, *h_f51_, *h_pt_, *h_eta_, *h_z_mass_;
+};
+
+F51Analyzer::F51Analyzer(const edm::ParameterSet& iConfig) {
+  electronToken_ = consumes<reco::GsfElectronCollection>(edm::InputTag("gedGsfElectrons"));
+  ebRecHitToken_ = consumes<EcalRecHitCollection>(edm::InputTag("reducedEcalRecHitsEB"));
+}
+
+void F51Analyzer::beginJob() {
+  edm::Service<TFileService> fs;
+
+  tree_ = fs->make<TTree>("f51Tree", "Tree with f51 from EcalClusterTools (EB only)");
+  tree_->Branch("e5x5",   &e5x5_,   "e5x5/F");
+  tree_->Branch("e51",    &e51_,    "e51/F");
+  tree_->Branch("f51",    &f51_,    "f51/F");
+  tree_->Branch("pt",     &pt_,     "pt/F");
+  tree_->Branch("eta",    &eta_,    "eta/F");
+  tree_->Branch("region", &region_, "region/I");
+  tree_->Branch("z_mass", &z_mass_, "z_mass/F");
+
+  h_e5x5_   = fs->make<TH1F>("h_e5x5",  "e5x5;E_{5x5} [GeV];Events", 100, 0, 100);
+  h_e51_    = fs->make<TH1F>("h_e51",   "e5x1;E_{5x1} [GeV];Events", 100, 0, 100);
+  h_f51_    = fs->make<TH1F>("h_f51",   "f51;f_{51} = E_{5x1}/E_{5x5};Events", 100, 0, 1.2);
+  h_pt_     = fs->make<TH1F>("h_pt",    "Electron pT;p_{T} [GeV];Events", 100, 0, 200);
+  h_eta_    = fs->make<TH1F>("h_eta",   "Electron eta;#eta;Events", 50, -2.5, 2.5);
+  h_z_mass_ = fs->make<TH1F>("h_z_mass","Z mass;m_{ee} [GeV];Events", 60, 60, 120);
+}
+
+void F51Analyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetup) {
+  edm::Handle<reco::GsfElectronCollection> electrons;
+  iEvent.getByToken(electronToken_, electrons);
+
+  edm::Handle<EcalRecHitCollection> ebRecHits;
+  iEvent.getByToken(ebRecHitToken_, ebRecHits);
+
+  edm::ESHandle<CaloTopology> topologyHandle;
+  iSetup.get<CaloTopologyRecord>().get(topologyHandle);
+  const CaloTopology* topology = topologyHandle.product();
+
+  std::vector<const reco::GsfElectron*> selectedElectrons;
+  for (const auto& ele : *electrons) {
+    if (ele.pt() > 25.0 && std::abs(ele.eta()) < 2.5) {
+      selectedElectrons.push_back(&ele);
+    }
+  }
+
+  for (size_t i = 0; i < selectedElectrons.size(); ++i) {
+    for (size_t j = i + 1; j < selectedElectrons.size(); ++j) {
+      const reco::GsfElectron* ele1 = selectedElectrons[i];
+      const reco::GsfElectron* ele2 = selectedElectrons[j];
+      if (ele1->charge() * ele2->charge() >= 0) continue;
+
+      math::PtEtaPhiMLorentzVector p4_1(ele1->pt(), ele1->eta(), ele1->phi(), 0.000511);
+      math::PtEtaPhiMLorentzVector p4_2(ele2->pt(), ele2->eta(), ele2->phi(), 0.000511);
+      double mass = (p4_1 + p4_2).mass();
+      if (mass < 80.0 || mass > 100.0) continue;
+
+      z_mass_ = mass;
+      h_z_mass_->Fill(z_mass_);
+
+      for (const auto* ele : {ele1, ele2}) {
+        pt_ = ele->pt();
+        eta_ = ele->eta();
+        region_ = (std::abs(eta_) < 1.4442) ? 0 :
+                  (std::abs(eta_) > 1.566 && std::abs(eta_) < 2.5) ? 1 : -1;
+
+        if (region_ != 0) continue;
+        if (!ele->superCluster().isNonnull() || !ele->superCluster()->seed().isNonnull()) continue;
+
+        const reco::CaloClusterPtr& seed = ele->superCluster()->seed();
+        DetId seedId = seed->seed();
+        if (seedId.subdetId() != EcalBarrel) continue;
+
+        e5x5_ = EcalClusterTools::e5x5(*seed, ebRecHits.product(), topology);
+        e51_  = EcalClusterTools::e5x1(*seed, ebRecHits.product(), topology);
+
+        if (e5x5_ > 0.0 && e51_ > 0.0) {
+          f51_ = e51_ / e5x5_;
+
+   
+          tree_->Fill();
+
+          h_e5x5_->Fill(e5x5_);
+          h_e51_->Fill(e51_);
+          h_f51_->Fill(f51_);
+          h_pt_->Fill(pt_);
+          h_eta_->Fill(eta_);
+        }
+      }
+    }
+  }
+}
+
+DEFINE_FWK_MODULE(F51Analyzer);
+
+
+
