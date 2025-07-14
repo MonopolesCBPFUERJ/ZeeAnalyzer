@@ -2,7 +2,7 @@ from CRABClient.UserUtilities import config
 config = config()
 
 # General settings
-config.General.requestName = 'f51_ZToEE_UL18_DYJets'
+config.General.requestName = 'ZToEE_UL18_DYJets'
 config.General.workArea = 'crab_projects'
 config.General.transferOutputs = True
 config.General.transferLogs = False
@@ -20,7 +20,7 @@ config.Data.inputDBS = 'global'
 config.Data.splitting = 'FileBased'
 config.Data.unitsPerJob = 1  # 1 file per job
 config.Data.totalUnits = 1000  # all files
-config.Data.outLFNDirBase = '/store/user/tmenezes/DYJetsToLL_f51/'  # CHANGE THIS!
+config.Data.outLFNDirBase = '/store/user/tmenezes/14July_DYJetsToLL_f51/'  # CHANGE THIS!
 
 config.Data.publication = False
 

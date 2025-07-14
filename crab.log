@@ -1,0 +1,162 @@
+DEBUG 2025-04-02 09:31:53.323 UTC: 	 CRAB Client version: v3.250318
+DEBUG 2025-04-02 09:31:53.323 UTC: 	 Running on: Linux lxplus818.cern.ch 4.18.0-553.40.1.el8_10.x86_64 #1 SMP Thu Feb 6 21:20:51 EST 2025 x86_64 x86_64 x86_64 GNU/Linux
+DEBUG 2025-04-02 09:31:53.323 UTC: 	 Using SINGULARITY image: el7:x86_64
+DEBUG 2025-04-02 09:31:53.323 UTC: 	 Operating System: CentOS Linux 7 (Core)
+DEBUG 2025-04-02 09:31:53.323 UTC: 	 Executing command: 'status'
+DEBUG 2025-04-02 09:31:53.323 UTC: 	 Found CRAB cache file /afs/cern.ch/user/t/tmenezes/.crab3
+ERROR 2025-04-02 09:31:53.324 UTC: 	 Error: crab_projects/f51_ZToEE_UL18_DYJets is not a valid CRAB project directory.
+ERROR 2025-04-02 09:31:53.324 UTC: 	 Caught ClientException exception
+Traceback (most recent call last):
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 157, in <module>
+    client()
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 135, in __call__
+    self.cmd = sub_cmd(self.logger, args[1:])  # the crab command to be executed
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/status.py", line 48, in __init__
+    SubCommand.__init__(self, logger, cmdargs)
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/SubCommand.py", line 281, in __init__
+    SubCommand.validateOptions(self)
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/SubCommand.py", line 691, in validateOptions
+    raise ConfigurationException(msg)
+CRABClient.ClientExceptions.ConfigurationException: [91mError[0m: crab_projects/f51_ZToEE_UL18_DYJets is not a valid CRAB project directory.
+INFO 2025-04-02 09:31:53.353 UTC: 	 Log file is /afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab.log
+DEBUG 2025-04-02 13:59:32.228 UTC: 	 CRAB Client version: v3.250318
+DEBUG 2025-04-02 13:59:32.228 UTC: 	 Running on: Linux lxplus810.cern.ch 4.18.0-553.40.1.el8_10.x86_64 #1 SMP Thu Feb 6 21:20:51 EST 2025 x86_64 x86_64 x86_64 GNU/Linux
+DEBUG 2025-04-02 13:59:32.228 UTC: 	 Using SINGULARITY image: el7:x86_64
+DEBUG 2025-04-02 13:59:32.228 UTC: 	 Operating System: CentOS Linux 7 (Core)
+DEBUG 2025-04-02 13:59:32.228 UTC: 	 Executing command: 'submit'
+DEBUG 2025-04-02 13:59:32.231 UTC: 	 Found CRAB cache file /afs/cern.ch/user/t/tmenezes/.crab3
+INFO 2025-04-02 13:59:32.280 UTC: 	 Will use CRAB configuration file crab_f51.py
+DEBUG 2025-04-02 13:59:32.281 UTC: 	 Loading CRAB configuration file.
+DEBUG 2025-04-02 13:59:33.445 UTC: 	 Will use CRAB plugin ANALYSIS (i.e. will run an analysis job type).
+ERROR 2025-04-02 13:59:33.445 UTC: 	 Working area '/afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_projects/crab_f51_ZToEE_UL18_DYJets' already exists 
+Please change the requestName in the config file
+ERROR 2025-04-02 13:59:33.445 UTC: 	 Caught ClientException exception
+Traceback (most recent call last):
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 157, in <module>
+    client()
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 135, in __call__
+    self.cmd = sub_cmd(self.logger, args[1:])  # the crab command to be executed
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/submit.py", line 37, in __init__
+    SubCommand.__init__(self, logger, cmdargs, disable_interspersed_args=True)
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/SubCommand.py", line 330, in __init__
+    getattr(self.configuration.General, 'requestName', None))
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/ClientUtilities.py", line 392, in createWorkArea
+    raise ConfigException("Working area '%s' already exists \nPlease change the requestName in the config file" % fullpath)
+ConfigException: Working area '/afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_projects/crab_f51_ZToEE_UL18_DYJets' already exists 
+Please change the requestName in the config file
+INFO 2025-04-02 13:59:33.630 UTC: 	 Log file is /afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab.log
+DEBUG 2025-04-02 14:08:18.231 UTC: 	 CRAB Client version: v3.250318
+DEBUG 2025-04-02 14:08:18.232 UTC: 	 Running on: Linux lxplus810.cern.ch 4.18.0-553.40.1.el8_10.x86_64 #1 SMP Thu Feb 6 21:20:51 EST 2025 x86_64 x86_64 x86_64 GNU/Linux
+DEBUG 2025-04-02 14:08:18.232 UTC: 	 Using SINGULARITY image: el7:x86_64
+DEBUG 2025-04-02 14:08:18.232 UTC: 	 Operating System: CentOS Linux 7 (Core)
+DEBUG 2025-04-02 14:08:18.232 UTC: 	 Executing command: 'checkusername'
+DEBUG 2025-04-02 14:08:18.232 UTC: 	 Found CRAB cache file /afs/cern.ch/user/t/tmenezes/.crab3
+DEBUG 2025-04-02 14:08:18.233 UTC: 	 Checking credentials
+DEBUG 2025-04-02 14:08:18.233 UTC: 	 Found proxy file /tmp/x509up_u81013
+DEBUG 2025-04-02 14:08:18.233 UTC: 	 Making sure it has proper VOMS extension
+DEBUG 2025-04-02 14:08:18.233 UTC: 	 Executing command :
+ voms-proxy-info --vo --file /tmp/x509up_u81013
+DEBUG 2025-04-02 14:08:18.623 UTC: 	 output : cms
+
+ error: 
+ retcode : 0
+DEBUG 2025-04-02 14:08:18.623 UTC: 	 Getting proxy life time left
+DEBUG 2025-04-02 14:08:18.623 UTC: 	 Executing command :
+ voms-proxy-info --actimeleft --timeleft --file /tmp/x509up_u81013
+DEBUG 2025-04-02 14:08:18.863 UTC: 	 output : 38858
+38858
+
+ error: 
+ retcode : 0
+DEBUG 2025-04-02 14:08:18.864 UTC: 	 Proxy valid for 10:47:38 hours
+DEBUG 2025-04-02 14:08:18.864 UTC: 	 Command use: checkusername
+DEBUG 2025-04-02 14:08:18.864 UTC: 	 Options use: []
+DEBUG 2025-04-02 14:08:18.864 UTC: 	 Instance is None
+DEBUG 2025-04-02 14:08:18.864 UTC: 	 Server base url is None
+DEBUG 2025-04-02 14:08:18.864 UTC: 	 Retrieving username ...
+DEBUG 2025-04-02 14:08:18.864 UTC: 	 Retrieving username from CRIC...
+DEBUG 2025-04-02 14:08:19.970 UTC: 	 username is tmenezes
+INFO 2025-04-02 14:08:19.970 UTC: 	 Username is: tmenezes
+DEBUG 2025-04-02 14:10:12.585 UTC: 	 CRAB Client version: v3.250318
+DEBUG 2025-04-02 14:10:12.585 UTC: 	 Running on: Linux lxplus810.cern.ch 4.18.0-553.40.1.el8_10.x86_64 #1 SMP Thu Feb 6 21:20:51 EST 2025 x86_64 x86_64 x86_64 GNU/Linux
+DEBUG 2025-04-02 14:10:12.586 UTC: 	 Using SINGULARITY image: el7:x86_64
+DEBUG 2025-04-02 14:10:12.586 UTC: 	 Operating System: CentOS Linux 7 (Core)
+DEBUG 2025-04-02 14:10:12.586 UTC: 	 Executing command: 'submit'
+DEBUG 2025-04-02 14:10:12.586 UTC: 	 Found CRAB cache file /afs/cern.ch/user/t/tmenezes/.crab3
+INFO 2025-04-02 14:10:12.586 UTC: 	 Will use CRAB configuration file crab_f51.py
+DEBUG 2025-04-02 14:10:12.586 UTC: 	 Loading CRAB configuration file.
+DEBUG 2025-04-02 14:10:12.594 UTC: 	 Will use CRAB plugin ANALYSIS (i.e. will run an analysis job type).
+ERROR 2025-04-02 14:10:12.594 UTC: 	 Working area '/afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_projects/crab_f51_ZToEE_UL18_DYJets' already exists 
+Please change the requestName in the config file
+ERROR 2025-04-02 14:10:12.595 UTC: 	 Caught ClientException exception
+Traceback (most recent call last):
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 157, in <module>
+    client()
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 135, in __call__
+    self.cmd = sub_cmd(self.logger, args[1:])  # the crab command to be executed
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/submit.py", line 37, in __init__
+    SubCommand.__init__(self, logger, cmdargs, disable_interspersed_args=True)
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/SubCommand.py", line 330, in __init__
+    getattr(self.configuration.General, 'requestName', None))
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/ClientUtilities.py", line 392, in createWorkArea
+    raise ConfigException("Working area '%s' already exists \nPlease change the requestName in the config file" % fullpath)
+ConfigException: Working area '/afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_projects/crab_f51_ZToEE_UL18_DYJets' already exists 
+Please change the requestName in the config file
+INFO 2025-04-02 14:10:12.607 UTC: 	 Log file is /afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab.log
+DEBUG 2025-04-05 08:21:32.461 UTC: 	 CRAB Client version: v3.250318
+DEBUG 2025-04-05 08:21:32.461 UTC: 	 Running on: Linux lxplus931.cern.ch 5.14.0-503.26.1.el9_5.x86_64 #1 SMP PREEMPT_DYNAMIC Mon Feb 10 05:23:56 EST 2025 x86_64 x86_64 x86_64 GNU/Linux
+DEBUG 2025-04-05 08:21:32.461 UTC: 	 Using SINGULARITY image: el7:x86_64
+DEBUG 2025-04-05 08:21:32.461 UTC: 	 Operating System: CentOS Linux 7 (Core)
+DEBUG 2025-04-05 08:21:32.461 UTC: 	 Executing command: 'submit'
+DEBUG 2025-04-05 08:21:32.466 UTC: 	 Found CRAB cache file /afs/cern.ch/user/t/tmenezes/.crab3
+INFO 2025-04-05 08:21:32.481 UTC: 	 Will use CRAB configuration file crab_f51_data.py
+DEBUG 2025-04-05 08:21:32.481 UTC: 	 Loading CRAB configuration file.
+ERROR 2025-04-05 08:21:32.483 UTC: 	 Error while loading CRAB configuration:
+Non-ASCII character '\xe2' in file /afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_f51_data.py on line 24, but no encoding declared; see http://python.org/dev/peps/pep-0263/ for details (crab_f51_data.py, line 24)
+Please refer to https://twiki.cern.ch/twiki/bin/view/CMSPublic/CRAB3FAQ
+See the ./crab.log file for more details.
+The documentation about the CRAB configuration file can be found in https://twiki.cern.ch/twiki/bin/view/CMSPublic/CRAB3ConfigurationFile
+ERROR 2025-04-05 08:21:32.483 UTC: 	 Caught ClientException exception
+Traceback (most recent call last):
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 157, in <module>
+    client()
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/bin/crab.py", line 135, in __call__
+    self.cmd = sub_cmd(self.logger, args[1:])  # the crab command to be executed
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/submit.py", line 37, in __init__
+    SubCommand.__init__(self, logger, cmdargs, disable_interspersed_args=True)
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/SubCommand.py", line 326, in __init__
+    self.loadConfig(self.options.config, self.args)
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250318.00/lib/CRABClient/Commands/SubCommand.py", line 90, in loadConfig
+    raise ConfigurationException(configmsg)
+ConfigurationException: Error while loading CRAB configuration:
+Non-ASCII character '\xe2' in file /afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_f51_data.py on line 24, but no encoding declared; see http://python.org/dev/peps/pep-0263/ for details (crab_f51_data.py, line 24)
+Please refer to https://twiki.cern.ch/twiki/bin/view/CMSPublic/CRAB3FAQ
+See the ./crab.log file for more details.
+The documentation about the CRAB configuration file can be found in https://twiki.cern.ch/twiki/bin/view/CMSPublic/CRAB3ConfigurationFile
+INFO 2025-04-05 08:21:32.526 UTC: 	 Log file is /afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab.log
+DEBUG 2025-04-22 08:43:17.918 UTC: 	 CRAB Client version: v3.250409
+DEBUG 2025-04-22 08:43:17.918 UTC: 	 Running on: Linux lxplus805.cern.ch 4.18.0-553.40.1.el8_10.x86_64 #1 SMP Thu Feb 6 21:20:51 EST 2025 x86_64 x86_64 x86_64 GNU/Linux
+DEBUG 2025-04-22 08:43:17.918 UTC: 	 Using SINGULARITY image: el7:x86_64
+DEBUG 2025-04-22 08:43:17.918 UTC: 	 Operating System: CentOS Linux 7 (Core)
+DEBUG 2025-04-22 08:43:17.918 UTC: 	 Executing command: 'submit'
+DEBUG 2025-04-22 08:43:17.918 UTC: 	 Found CRAB cache file /afs/cern.ch/user/t/tmenezes/.crab3
+INFO 2025-04-22 08:43:17.920 UTC: 	 Will use CRAB configuration file crab_f51_data.py
+DEBUG 2025-04-22 08:43:17.920 UTC: 	 Loading CRAB configuration file.
+DEBUG 2025-04-22 08:43:17.988 UTC: 	 Will use CRAB plugin ANALYSIS (i.e. will run an analysis job type).
+ERROR 2025-04-22 08:43:17.988 UTC: 	 Working area '/afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_projects/crab_f51_EGamma_Run2018B_AOD_UL_JSON' already exists 
+Please change the requestName in the config file
+ERROR 2025-04-22 08:43:17.988 UTC: 	 Caught ClientException exception
+Traceback (most recent call last):
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250409.00/bin/crab.py", line 157, in <module>
+    client()
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250409.00/bin/crab.py", line 135, in __call__
+    self.cmd = sub_cmd(self.logger, args[1:])  # the crab command to be executed
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250409.00/lib/CRABClient/Commands/submit.py", line 37, in __init__
+    SubCommand.__init__(self, logger, cmdargs, disable_interspersed_args=True)
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250409.00/lib/CRABClient/Commands/SubCommand.py", line 330, in __init__
+    getattr(self.configuration.General, 'requestName', None))
+  File "/cvmfs/cms.cern.ch/share/cms/crab-prod/v3.250409.00/lib/CRABClient/ClientUtilities.py", line 392, in createWorkArea
+    raise ConfigException("Working area '%s' already exists \nPlease change the requestName in the config file" % fullpath)
+ConfigException: Working area '/afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab_projects/crab_f51_EGamma_Run2018B_AOD_UL_JSON' already exists 
+Please change the requestName in the config file
+INFO 2025-04-22 08:43:18.008 UTC: 	 Log file is /afs/cern.ch/work/t/tmenezes/public/F51Analyzer/CMSSW_10_6_20/src/crab.log

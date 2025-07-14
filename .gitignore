@@ -1,0 +1,13 @@
+# Ignore everything
+crab_projects/
+
+
+# Allow your analysis directory
+!MyAnalysis/
+
+# Optionally ignore build artifacts, logs, etc.
+*.so
+*.root
+*.o
+*.d
+*.pyc
