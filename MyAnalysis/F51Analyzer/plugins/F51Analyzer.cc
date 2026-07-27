@@ -16,7 +16,12 @@
 #include "TTree.h"
 #include "Math/Vector4D.h"
 
+#include <cmath>
+#include <vector>
 
+#include "DataFormats/DetId/interface/DetId.h"
+#include "DataFormats/EcalDetId/interface/EBDetId.h"
+#include "DataFormats/EcalDetId/interface/EEDetId.h"
 #include "DataFormats/HepMCCandidate/interface/GenParticle.h"
 #include "FWCore/Utilities/interface/EDGetToken.h"
 #include "DataFormats/Math/interface/deltaPhi.h"
@@ -36,8 +41,11 @@ private:
   edm::EDGetTokenT<reco::GenParticleCollection> genToken_;
 
   float e5x5_, e51_, f51_, pt_, eta_, z_mass_, e9x9_;
+  float ecalIso03_, ecalIso04_, relEcalIso03_, relEcalIso04_;
+  float hcalIso03_, hcalIso04_, hcalIso03Depth1_, hcalIso03Depth2_, hcalIso04Depth1_, hcalIso04Depth2_, relHcalIso03_, relHcalIso04_;
   bool isSeedSaturated_;
-  float gen_pt_, gen_eta_, gen_phi_, gen_energy_, gen_et_; 
+  bool isData_;
+  float gen_pt_, gen_eta_, gen_phi_, gen_energy_, gen_et_;
   bool gen_matched_;
 
   TTree *tree_all_, *tree_EB_, *tree_EE_;
@@ -71,6 +79,19 @@ for (auto* tree : {tree_all_, tree_EB_, tree_EE_}) {
   tree->Branch("eta", &eta_, "eta/F");
   tree->Branch("z_mass", &z_mass_, "z_mass/F");
   tree->Branch("isSeedSaturated", &isSeedSaturated_, "isSeedSaturated/O");
+  tree->Branch("isData", &isData_, "isData/O");
+  tree->Branch("hcalIso03", &hcalIso03_, "hcalIso03/F");
+  tree->Branch("hcalIso04", &hcalIso04_, "hcalIso04/F");
+  tree->Branch("hcalIso03Depth1", &hcalIso03Depth1_, "hcalIso03Depth1/F"); 
+  tree->Branch("hcalIso03Depth2", &hcalIso03Depth2_, "hcalIso03Depth2/F"); 
+  tree->Branch("hcalIso04Depth1", &hcalIso04Depth1_, "hcalIso04Depth1/F"); 
+  tree->Branch("hcalIso04Depth2", &hcalIso04Depth2_, "hcalIso04Depth2/F"); 
+  tree->Branch("relHcalIso03", &relHcalIso03_, "relHcalIso03/F"); 
+  tree->Branch("relHcalIso04", &relHcalIso04_, "relHcalIso04/F");
+  tree->Branch("ecalIso03", &ecalIso03_, "ecalIso03/F");
+  tree->Branch("ecalIso04", &ecalIso04_, "ecalIso04/F");
+  tree->Branch("relEcalIso03", &relEcalIso03_, "relEcalIso03/F");
+  tree->Branch("relEcalIso04", &relEcalIso04_, "relEcalIso04/F");
   tree->Branch("gen_pt", &gen_pt_, "gen_pt/F");
   tree->Branch("gen_eta", &gen_eta_, "gen_eta/F");
   tree->Branch("gen_phi", &gen_phi_, "gen_phi/F");
@@ -79,7 +100,6 @@ for (auto* tree : {tree_all_, tree_EB_, tree_EE_}) {
   tree->Branch("gen_matched", &gen_matched_, "gen_matched/O");
 }
   
-
 
   tree_eb_rechits_ = fs->make<TTree>("EBRecHits", "ECAL Barrel RecHits");
   tree_ee_rechits_ = fs->make<TTree>("EERecHits", "ECAL Endcap RecHits");
@@ -108,8 +128,25 @@ void F51Analyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetu
   edm::Handle<EcalRecHitCollection> eeRecHits;
   iEvent.getByToken(eeRecHitToken_, eeRecHits);
 
+  // Generator-level products are available only in simulation.
+  // Never request genParticles for collision data, otherwise CMSSW throws
+  // ProductNotFound before the event can be analyzed.
+  isData_ = iEvent.isRealData();
+
   edm::Handle<reco::GenParticleCollection> genParticles;
-  iEvent.getByToken(genToken_, genParticles);
+  std::vector<const reco::GenParticle*> genElectrons;
+
+  if (!isData_) {
+    iEvent.getByToken(genToken_, genParticles);
+
+    for (const auto& p : *genParticles) {
+      if (std::abs(p.pdgId()) == 11 &&
+          p.status() == 1 &&
+          p.isPromptFinalState()) {
+        genElectrons.push_back(&p);
+      }
+    }
+  }
 
   edm::ESHandle<CaloTopology> topologyHandle;
   iSetup.get<CaloTopologyRecord>().get(topologyHandle);
@@ -118,13 +155,6 @@ void F51Analyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetu
   edm::ESHandle<CaloGeometry> geometryHandle;
   iSetup.get<CaloGeometryRecord>().get(geometryHandle);
   const CaloGeometry* geometry = geometryHandle.product();
-
-  std::vector<const reco::GenParticle*> genElectrons;
-  for (const auto& p : *genParticles) {
-    if (std::abs(p.pdgId()) == 11 && p.status() == 1 && p.isPromptFinalState()) {
-      genElectrons.push_back(&p);
-    }
-  }
 
   std::vector<const reco::GsfElectron*> selectedElectrons;
   for (const auto& ele : *electrons) {
@@ -149,9 +179,23 @@ void F51Analyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetu
       for (const auto* ele : {ele1, ele2}) {
         pt_ = ele->pt();
         eta_ = ele->eta();
+        hcalIso03_ = ele->dr03HcalTowerSumEt();
+        hcalIso04_ = ele->dr04HcalTowerSumEt();
+        // Run-2 effective HCAL depth contributions.
+        hcalIso03Depth1_ = ele->dr03HcalDepth1TowerSumEt(); 
+        hcalIso03Depth2_ = ele->dr03HcalDepth2TowerSumEt(); 
+        hcalIso04Depth1_ = ele->dr04HcalDepth1TowerSumEt(); 
+        hcalIso04Depth2_ = ele->dr04HcalDepth2TowerSumEt();
+        //Relative isolation, useful when comparing electrons across a broad transverse-momentum range.
+        relHcalIso03_ = (pt_ > 0.f) ? hcalIso03_ / pt_ : -1.f;
+        relHcalIso04_ = (pt_ > 0.f) ? hcalIso04_ / pt_ : -1.f;
+        ecalIso03_ = ele->dr03EcalRecHitSumEt();
+        ecalIso04_ = ele->dr04EcalRecHitSumEt();
+        relEcalIso03_ = (pt_ > 0.) ? ecalIso03_ / pt_ : -1.;
+        relEcalIso04_ = (pt_ > 0.) ? ecalIso04_ / pt_ : -1.;
         isSeedSaturated_ = false;
         gen_matched_ = false;
-        gen_pt_ = gen_eta_ = gen_phi_ = gen_energy_ = -999;
+        gen_pt_ = gen_eta_ = gen_phi_ = gen_energy_ = gen_et_ = -999.f;
 
         int region = (std::abs(eta_) < 1.4442) ? 0 :
                      (std::abs(eta_) > 1.566 && std::abs(eta_) < 2.5) ? 1 : -1;
@@ -218,20 +262,25 @@ void F51Analyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetu
 
 
 
-        // Match GEN particle
-        float minDR = 0.1;
-        for (const auto* gen : genElectrons) {
-          float dEta = eta_ - gen->eta();
-          float dPhi = reco::deltaPhi(ele->phi(), gen->phi());
-          float dR = std::sqrt(dEta*dEta + dPhi*dPhi);
-          if (dR < minDR) {
-            gen_pt_ = gen->pt();
-            gen_eta_ = gen->eta();
-            gen_phi_ = gen->phi();
-            gen_energy_ = gen->energy();
-            gen_et_ = gen->et();
-            gen_matched_ = true;
-            minDR = dR;
+        // Match to a prompt final-state generator electron in MC.
+        // On data the GEN branches retain their sentinel values and
+        // gen_matched is false.
+        if (!isData_) {
+          float minDR = 0.1f;
+          for (const auto* gen : genElectrons) {
+            const float dEta = eta_ - gen->eta();
+            const float dPhi = reco::deltaPhi(ele->phi(), gen->phi());
+            const float dR = std::sqrt(dEta * dEta + dPhi * dPhi);
+
+            if (dR < minDR) {
+              gen_pt_ = gen->pt();
+              gen_eta_ = gen->eta();
+              gen_phi_ = gen->phi();
+              gen_energy_ = gen->energy();
+              gen_et_ = gen->et();
+              gen_matched_ = true;
+              minDR = dR;
+            }
           }
         }
 
@@ -273,3 +322,4 @@ void F51Analyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetu
 
 #include "FWCore/Framework/interface/MakerMacros.h"
 DEFINE_FWK_MODULE(F51Analyzer);
+

@@ -1,42 +1,73 @@
 import FWCore.ParameterSet.Config as cms
 
-process = cms.Process("F51")
+from FWCore.ParameterSet.VarParsing import VarParsing
+from Configuration.Eras.Era_Run2_2018_cff import Run2_2018
 
-# Message logging
+
+# Command-line options
+options = VarParsing("analysis")
+options.setDefault("maxEvents", -1)
+options.setDefault("outputFile", "f51_tree.root")
+options.parseArguments()
+
+
+# 2018 data process
+process = cms.Process("F51", Run2_2018)
+
+
+# Standard services and detector conditions
 process.load("FWCore.MessageService.MessageLogger_cfi")
-process.MessageLogger.cerr.FwkReport.reportEvery = 100
-
-# Geometry, Conditions, Magnetic Field (UL18 Data)
 process.load("Configuration.StandardSequences.GeometryRecoDB_cff")
 process.load("Configuration.StandardSequences.MagneticField_cff")
-process.load("Configuration.StandardSequences.FrontierConditions_GlobalTag_cff")
+process.load(
+    "Configuration.StandardSequences.FrontierConditions_GlobalTag_cff"
+)
 
+
+# GlobalTag for Run-2 collision data
+from Configuration.AlCa.GlobalTag import GlobalTag
 from Configuration.AlCa.autoCond import autoCond
-process.GlobalTag.globaltag = autoCond['run2_data']
 
-# Limit events for testing
-#process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(2000))
-process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(-1))
-
-# Run locally
-#process.source = cms.Source("PoolSource",
-#    fileNames=cms.untracked.vstring(
-#        'root://cms-xrd-global.cern.ch////store/data/Run2018C/EGamma/AOD/15Feb2022_UL2018-v1/2830000/F3AE2357-6A7B-F64A-9B49-72890A99A975.root'
-#    )
-#)
-
-# Input source (CRAB)
-process.source = cms.Source("PoolSource",
-    fileNames=cms.untracked.vstring()
+process.GlobalTag = GlobalTag(
+    process.GlobalTag,
+    autoCond["run2_data"],
+    ""
 )
 
-# Output ROOT file
-process.TFileService = cms.Service("TFileService",
-    fileName = cms.string("f51_data_aod.root")
+
+# Number of events
+# CRAB handles the actual event/lumi assignment.
+process.maxEvents = cms.untracked.PSet(
+    input=cms.untracked.int32(options.maxEvents)
 )
 
-# Run the analyzer
-process.f51 = cms.EDAnalyzer("F51Analyzer")
 
-# Path
+# CRAB supplies the input files automatically.
+# For a local test, pass inputFiles=root://...
+process.source = cms.Source(
+    "PoolSource",
+    fileNames=cms.untracked.vstring(options.inputFiles)
+)
+
+
+# ROOT output
+process.TFileService = cms.Service(
+    "TFileService",
+    fileName=cms.string(options.outputFile)
+)
+
+
+# Analyzer
+process.f51 = cms.EDAnalyzer(
+    "F51Analyzer"
+)
+
+
+# Execution path
 process.p = cms.Path(process.f51)
+
+
+# Print processing summary
+process.options = cms.untracked.PSet(
+    wantSummary=cms.untracked.bool(True)
+)

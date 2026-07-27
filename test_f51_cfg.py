@@ -1,29 +1,48 @@
-import FWCore.ParameterSet.Config as cms                                                                                                                                                                                                                          
+import FWCore.ParameterSet.Config as cms
+from FWCore.ParameterSet.VarParsing import VarParsing
+from Configuration.Eras.Era_Run2_2018_cff import Run2_2018
 
-process = cms.Process("F51")
+options = VarParsing("analysis")
+options.setDefault("maxEvents", -1)
+options.setDefault("outputFile", "f51_tree.root")
+options.parseArguments()
+
+process = cms.Process("F51", Run2_2018)
 
 process.load("FWCore.MessageService.MessageLogger_cfi")
 process.load("Configuration.StandardSequences.GeometryRecoDB_cff")
 process.load("Configuration.StandardSequences.MagneticField_cff")
 process.load("Configuration.StandardSequences.FrontierConditions_GlobalTag_cff")
 
+from Configuration.AlCa.GlobalTag import GlobalTag
 
-from Configuration.AlCa.autoCond import autoCond
-process.GlobalTag.globaltag = autoCond["run2_mc"]
-
-process.maxEvents = cms.untracked.PSet(input=cms.untracked.int32(100))
-
-process.source = cms.Source("PoolSource",
-    fileNames=cms.untracked.vstring(
-        #"root://cms-xrd-global.cern.ch//store/mc/RunIISummer20UL18RECO/DYJetsToLL_M-50_TuneCP5_13TeV-madgraphMLM-pythia8/AODSIM/106X_upgrade2018_realistic_v11_L1v1_ext1-v1/40000/5C633B18-7330-F843-934D-6AF8926D9190.root"
-        "file:/eos/cms/store/user/srimanob/monopole/13TeV/Legacy-RECO-ZpToEE/2018-2250-ZpToEE-NoPU/RECO_2018_2250_9_ZpToEE_NoPU.root"   
- )
+# Match the GlobalTag used to produce this UL18 AODSIM dataset.
+process.GlobalTag = GlobalTag(
+    process.GlobalTag,
+    "106X_upgrade2018_realistic_v11_L1v1",
+    ""
 )
 
-process.TFileService = cms.Service("TFileService",
-    fileName = cms.string("f51_tree.root")
+process.maxEvents = cms.untracked.PSet(
+    input=cms.untracked.int32(options.maxEvents)
+)
+
+# CRAB will populate this from config.Data.inputDataset.
+# For local tests, pass inputFiles=...
+process.source = cms.Source(
+    "PoolSource",
+    fileNames=cms.untracked.vstring(options.inputFiles)
+)
+
+process.TFileService = cms.Service(
+    "TFileService",
+    fileName=cms.string(options.outputFile)
 )
 
 process.f51 = cms.EDAnalyzer("F51Analyzer")
+
 process.p = cms.Path(process.f51)
 
+process.options = cms.untracked.PSet(
+    wantSummary=cms.untracked.bool(True)
+)
