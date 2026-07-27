@@ -171,7 +171,7 @@ void F51Analyzer::analyze(const edm::Event& iEvent, const edm::EventSetup& iSetu
       math::PtEtaPhiMLorentzVector p4_1(ele1->pt(), ele1->eta(), ele1->phi(), 0.000511);
       math::PtEtaPhiMLorentzVector p4_2(ele2->pt(), ele2->eta(), ele2->phi(), 0.000511);
       double mass = (p4_1 + p4_2).mass();
-      //if (mass < 80.0 || mass > 100.0) continue;
+      if (mass < 80.0 || mass > 100.0) continue;
       //if (mass > 10.0) continue;
 
       z_mass_ = mass;
